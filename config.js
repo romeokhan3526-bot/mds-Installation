@@ -1,0 +1,4 @@
+window.SB = {
+  url: "https://qneetuoqxphjwqefrxbe.supabase.co",
+  key: "sb_publishable_XJHMtWyEFrR-Rr311-Ntcg_oZSr6rCv" // service_role/secret key kabhi nahi
+};
