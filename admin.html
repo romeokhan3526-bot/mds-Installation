@@ -9,6 +9,7 @@ header{display:flex;flex-wrap:wrap;gap:4px;padding:8px;align-items:center}main{d
 aside{overflow:auto;padding:12px}summary{padding:10px 0;font-weight:600;cursor:pointer;border-top:1px solid #333}
 #stage{overflow:auto}iframe{display:block;width:100%;height:100%;border:0;margin:auto;background:#fff}
 .row{padding:6px;border:1px solid #333;margin:4px 0;cursor:grab}#status{position:fixed;bottom:0;right:0;margin:0;padding:4px 10px;background:#000;color:#e8c878}
+.align{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0;padding:8px;border:1px solid #333}.align b{width:100%}
 @media(max-width:800px){main{display:flex;flex-direction:column-reverse;height:auto}#stage{height:65vh}}
 </style></head><body>
 <form id="login"><h1>Admin login</h1><label>Email<input id="em" type="email" required></label><label>Password<input id="pw" type="password" required></label><button class="go">Log in</button></form>
@@ -18,7 +19,7 @@ aside{overflow:auto;padding:12px}summary{padding:10px 0;font-weight:600;cursor:p
 <details><summary>Form</summary><div id="formset"></div></details><details><summary>SEO & favicon</summary><div id="seo"></div></details>
 <details id="hd"><summary>Version history</summary><div id="hist"></div></details><details id="sd"><summary>Submissions</summary><div id="subs"></div></details></aside>
 <div id="stage"><iframe id="pv" title="Preview"></iframe></div></main></div><p id="status" role="status"></p>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s),say=t=>$("#status").textContent=t;
 let db,S={},id=null,timer,dirty=false,y=0;
@@ -55,6 +56,19 @@ function imageField(box,label,url,set){
     const {error}=await db.storage.from("site-images").remove([url.split("/site-images/")[1]]);
     if(error)return say(error.message);set("");change();panels()}));
 }
+function align(o,v){
+  const c=o.css??={};
+  c["text-align"]=v;c.width="100%";c["align-self"]="stretch";
+  c["margin-left"]=v==="left"?"0":"auto";
+  c["margin-right"]=v==="right"?"0":"auto";
+  change();
+}
+function moveEl(o,by){
+  const c=o.css??={};
+  const cur=parseInt((c.transform||"").match(/translateY\((-?\d+)px\)/)?.[1]||0);
+  c.transform=`translateY(${cur+by}px)`;
+  change();
+}
 function selected(){
   const box=$("#sel");box.textContent="";
   const x=id&&node(id),o=id&&E();
@@ -66,6 +80,10 @@ function selected(){
     if(x.tagName==="SELECT")field(box,"Options (ek line each, pehli placeholder)",o.opts??[...x.options].map(a=>a.text).join("\n"),v=>o.opts=v,"area");
     if(x.matches("input,select,textarea"))field(box,"Required",o.req??x.required,v=>o.req=v,"checkbox");
     field(box,"Hide",o.hide,v=>o.hide=v,"checkbox");
+    box.append(h("div",{className:"align"},h("b",{textContent:"Position"}),
+      btn("⬅ Left",()=>align(o,"left")),btn("Center",()=>align(o,"center")),btn("Right ➡",()=>align(o,"right")),
+      btn("↑ Upar",()=>moveEl(o,-10)),btn("↓ Neeche",()=>moveEl(o,10)),
+      btn("Position reset",()=>{if(o.css)delete o.css.transform;change()})));
     box.append(btn("Duplicate",()=>duplicate(id)),btn("Delete",()=>{o.del=true;id=null;change();panels()}));
     [["css","All screens"],["mcss","Mobile only"]].forEach(([k,t])=>{const d=h("details",{},h("summary",{textContent:"Style: "+t}));
       ["color","background-color","background-image","font-size","text-align","margin","padding","border","border-radius","width"].forEach(p=>field(d,p,o[k]?.[p],v=>(o[k]??={})[p]=v));box.append(d)});
